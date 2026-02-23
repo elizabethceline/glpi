@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  db:
+    image: mariadb:11
+    container_name: glpi_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${TZ}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - glpi_net
+
+  glpi:
+    image: glpi/glpi:latest
+    container_name: glpi_app
+    restart: always
+    depends_on:
+      - db
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - glpi_data:/var/www/html
+    ports:
+      - "80:80" 
+    networks:
+      - glpi_net
+
+volumes:
+  db_data:
+  glpi_data:
+
+networks:
+  glpi_net:
+    driver: bridge
